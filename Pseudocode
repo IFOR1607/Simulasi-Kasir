@@ -1,192 +1,138 @@
-program KasirInventori
-{ Sistem kasir dan inventori barang }
-
+program SistemKasirDanStokToko
 kamus
-    constant MAX : integer = 50
     constant PPN : real = 0.11
-    kode, nama : array [0..MAX-1] of string
-    harga : array [0..MAX-1] of real
-    stok : array [0..MAX-1] of integer
-    jumlahBarang, totalTransaksi, pilihan : integer
+
+    nama1, nama2, nama3 : string
+    harga1, harga2, harga3 : real
+    stok1, stok2, stok3 : integer
+
     totalOmzet : real
+    totalTransaksi, pilihan : integer
     berjalan : boolean
-    i, j, minIdx, idx, tambah, qty, poin, sisaPoin : integer
-    inKode, beliKode, status : string
-    subtotal, diskon, pajak, totalBayar, bayar : real
-    adaItem : boolean
-    tempStr : string
-    tempHarga : real
-    tempStok : integer
-    lagi : character
+
+    { Variabel bantu untuk case 2 dan case 3 }
+    nomor, tambah, qty : integer
+    hargaPilih, subtotal, diskon, pajak, total, bayar : real
+    stokCukup : boolean
 
 algoritma
-    jumlahBarang ← 3
-    kode[0] ← "BRG01"; nama[0] ← "Beras_5kg"; harga[0] ← 68000; stok[0] ← 10
-    kode[1] ← "BRG02"; nama[1] ← "Minyak_2L"; harga[1] ← 34000; stok[1] ← 3
-    kode[2] ← "BRG03"; nama[2] ← "Gula_1kg";  harga[2] ← 17500; stok[2] ← 0
-    totalOmzet ← 0
-    totalTransaksi ← 0
-    berjalan ← true
+    { Inisialisasi data 3 barang awal }
+    nama1 <- "Beras_5kg"
+    nama2 <- "Minyak_2L"
+    nama3 <- "Gula_1kg"
 
-    while berjalan do
-        output("=== KASIR & INVENTORI TOKO ===")
-        output("1. Lihat & Urutkan Stok")
-        output("2. Tambah / Restock Barang")
+    harga1 <- 68000
+    harga2 <- 34000
+    harga3 <- 17500
+
+    stok1 <- 10
+    stok2 <- 3
+    stok3 <- 0
+
+    totalOmzet <- 0
+    totalTransaksi <- 0
+    berjalan <- true
+
+    { Perulangan menu utama }
+    while berjalan == true do
+        output("=== KASIR TOKO ===")
+        output("1. Lihat Stok")
+        output("2. Tambah Stok")
         output("3. Transaksi Kasir")
-        output("4. Laporan Penjualan")
+        output("4. Laporan")
         output("0. Keluar")
-        output("Pilih menu (0-4): ")
+        output("Pilih (0-4): ")
         input(pilihan)
 
         depend on (pilihan)
+            1:
+                output("--- DAFTAR STOK ---")
+                output("1. ", nama1, " | Rp ", harga1, " | Stok: ", stok1)
+                output("2. ", nama2, " | Rp ", harga2, " | Stok: ", stok2)
+                output("3. ", nama3, " | Rp ", harga3, " | Stok: ", stok3)
 
-            1 :
-                { Selection sort berdasarkan stok, menaik }
-                for i ← 0 to jumlahBarang-2 do
-                    minIdx ← i
-                    for j ← i+1 to jumlahBarang-1 do
-                        if stok[j] < stok[minIdx] then
-                            minIdx ← j
-                        endif
-                    endfor
-                    tempStr ← kode[i]
-                    kode[i] ← kode[minIdx]
-                    kode[minIdx] ← tempStr
-                    tempStr ← nama[i]
-                    nama[i] ← nama[minIdx]
-                    nama[minIdx] ← tempStr
-                    tempHarga ← harga[i]
-                    harga[i] ← harga[minIdx]
-                    harga[minIdx] ← tempHarga
-                    tempStok ← stok[i]
-                    stok[i] ← stok[minIdx]
-                    stok[minIdx] ← tempStok
-                endfor
+            2:
+                output("Pilih nomor barang (1-3): ")
+                input(nomor)
+                output("Jumlah tambah stok: ")
+                input(tambah)
 
-                output("--- DAFTAR STOK (URUT STOK TERSEDIKIT) ---")
-                for i ← 0 to jumlahBarang-1 do
-                    if stok[i] == 0 then
-                        status ← "HABIS"
-                    else if stok[i] < 5 then
-                        status ← "MENIPIS"
-                    else
-                        status ← "AMAN"
-                    endif
-                    output(kode[i], nama[i], harga[i], stok[i], status)
-                endfor
-
-            2 :
-                idx ← -1
-                output("Masukkan Kode Barang: ")
-                input(inKode)
-
-                for i ← jumlahBarang-1 downto 0 do
-                    if kode[i] == inKode then
-                        idx ← i
-                    endif
-                endfor
-
-                if idx != -1 then
-                    repeat
-                        output("Restock ", nama[idx], " (Stok: ", stok[idx], "). Tambah jumlah (> 0): ")
-                        input(tambah)
-                        if tambah <= 0 then
-                            output("Error: Jumlah harus lebih dari 0!")
-                        endif
-                    until tambah > 0
-                    stok[idx] ← stok[idx] + tambah
-                    output("Stok berhasil diperbarui!")
+                if tambah <= 0 then
+                    output("Error: Jumlah harus lebih dari 0!")
+                else if nomor == 1 then
+                    stok1 <- stok1 + tambah
+                    output("Stok ", nama1, " sekarang: ", stok1)
+                else if nomor == 2 then
+                    stok2 <- stok2 + tambah
+                    output("Stok ", nama2, " sekarang: ", stok2)
+                else if nomor == 3 then
+                    stok3 <- stok3 + tambah
+                    output("Stok ", nama3, " sekarang: ", stok3)
                 else
-                    if jumlahBarang >= MAX then
-                        output("Error: Kapasitas penuh!")
-                    else
-                        kode[jumlahBarang] ← inKode
-                        output("Nama Barang (tanpa spasi): ")
-                        input(nama[jumlahBarang])
-                        output("Harga Jual: ")
-                        input(harga[jumlahBarang])
-                        output("Stok Awal: ")
-                        input(stok[jumlahBarang])
-                        jumlahBarang ← jumlahBarang + 1
-                        output("Barang baru berhasil disimpan!")
-                    endif
+                    output("Error: Nomor barang hanya 1-3!")
                 endif
 
-            3 :
-                subtotal ← 0
-                adaItem ← false
-                lagi ← 'y'
+            3:
+                stokCukup <- false
+                output("Nomor barang dibeli (1-3): ")
+                input(nomor)
+                output("Jumlah beli: ")
+                input(qty)
 
-                while lagi == 'y' or lagi == 'Y' do
-                    idx ← -1
-                    output("Kode Barang dibeli: ")
-                    input(beliKode)
+                { Cek nomor dan stok barang }
+                if nomor == 1 and qty > 0 and qty <= stok1 then
+                    stok1 <- stok1 - qty
+                    hargaPilih <- harga1
+                    stokCukup <- true
+                else if nomor == 2 and qty > 0 and qty <= stok2 then
+                    stok2 <- stok2 - qty
+                    hargaPilih <- harga2
+                    stokCukup <- true
+                else if nomor == 3 and qty > 0 and qty <= stok3 then
+                    stok3 <- stok3 - qty
+                    hargaPilih <- harga3
+                    stokCukup <- true
+                endif
 
-                    for i ← 0 to jumlahBarang-1 do
-                        if kode[i] == beliKode then
-                            idx ← i
-                        endif
-                    endfor
-
-                    if idx == -1 then
-                        output("Error: Kode tidak ditemukan!")
-                    else
-                        output(nama[idx], " - Rp ", harga[idx], " (Stok: ", stok[idx], ") | Jumlah beli: ")
-                        input(qty)
-                        if qty > 0 and qty <= stok[idx] then
-                            stok[idx] ← stok[idx] - qty
-                            subtotal ← subtotal + harga[idx] * qty
-                            adaItem ← true
-                            output("Item masuk keranjang.")
-                        else
-                            output("Error: Jumlah tidak valid atau stok kurang!")
-                        endif
-                    endif
-
-                    output("Tambah barang lagi? (y/n): ")
-                    input(lagi)
-                endwhile
-
-                if not adaItem then
-                    output("Transaksi dibatalkan.")
+                if not stokCukup then
+                    output("Error: Nomor salah, jumlah tidak valid, atau stok habis!")
                 else
-                    diskon ← 0
+                    subtotal <- hargaPilih * qty
+                    diskon <- 0
                     if subtotal >= 100000 then
-                        diskon ← subtotal * 0.10
+                        diskon <- subtotal * 0.10
                     endif
-                    pajak ← (subtotal - diskon) * PPN
-                    totalBayar ← (subtotal - diskon) + pajak
-                    poin ← integer(totalBayar) div 25000
-                    sisaPoin ← 25000 - (integer(totalBayar) mod 25000)
+                    pajak <- (subtotal - diskon) * PPN
+                    total <- (subtotal - diskon) + pajak
 
-                    output("Subtotal: Rp ", subtotal, " | Diskon: Rp ", diskon, " | PPN: Rp ", pajak)
-                    output("TOTAL BAYAR: Rp ", totalBayar, " (Dapat ", poin, " poin, kurang Rp ", sisaPoin, " untuk +1 poin)")
+                    output("Subtotal : Rp ", subtotal)
+                    output("Diskon   : Rp ", diskon)
+                    output("PPN 11%  : Rp ", pajak)
+                    output("TOTAL    : Rp ", total)
 
-                    repeat
-                        output("Uang Tunai: Rp ")
-                        input(bayar)
-                        if bayar < totalBayar then
-                            output("Error: Uang pembayaran kurang!")
-                        endif
-                    until bayar >= totalBayar
+                    output("Uang Tunai: Rp ")
+                    input(bayar)
 
-                    output("Kembalian: Rp ", bayar - totalBayar)
-                    totalOmzet ← totalOmzet + totalBayar
-                    totalTransaksi ← totalTransaksi + 1
+                    if bayar < total then
+                        output("Error: Uang kurang! Transaksi dibatalkan.")
+                    else
+                        output("Kembalian: Rp ", bayar - total)
+                        totalOmzet <- totalOmzet + total
+                        totalTransaksi <- totalTransaksi + 1
+                    endif
                 endif
 
-            4 :
-                output("--- LAPORAN PENJUALAN ---")
-                output("Total Transaksi : ", totalTransaksi)
-                output("Total Omzet     : Rp ", totalOmzet)
+            4:
+                output("--- LAPORAN ---")
+                output("Total Transaksi: ", totalTransaksi)
+                output("Total Omzet    : Rp ", totalOmzet)
 
-            0 :
-                output("Program selesai.")
-                berjalan ← false
+            0:
+                output("Selesai.")
+                berjalan <- false
 
-            default :
-                output("Error: Menu tidak valid!")
-
+            default:
+                output("Error: Pilihan tidak valid!")
         enddependon
     endwhile
 endprogram
