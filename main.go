@@ -1,5 +1,5 @@
 /*
-Program Sistem Kasir & Stok Toko (Versi Paling Sederhana)
+Program Sistem Kasir & Stok Toko (Versi Final Sederhana)
 */
 
 package main
@@ -9,7 +9,7 @@ import "fmt"
 const PPN float64 = 0.11
 
 func main() {
-	// Data 3 barang tetap (tidak perlu array)
+	// Data 3 barang tetap (tanpa array)
 	var nama1, nama2, nama3 string = "Beras_5kg", "Minyak_2L", "Gula_1kg"
 	var harga1, harga2, harga3 float64 = 68000, 34000, 17500
 	var stok1, stok2, stok3 int = 10, 3, 0
@@ -19,7 +19,7 @@ func main() {
 	var pilihan int
 	var berjalan bool = true
 
-	// Perulangan menu utama
+	// Perulangan WHILE-DO (Menu Utama)
 	for berjalan {
 		fmt.Println("\n=== KASIR TOKO ===")
 		fmt.Println("1. Lihat Stok")
@@ -44,6 +44,7 @@ func main() {
 			fmt.Print("Jumlah tambah stok: ")
 			fmt.Scan(&tambah)
 
+			// Percabangan IF - ELSE IF - ELSE
 			if tambah <= 0 {
 				fmt.Println("Error: Jumlah harus lebih dari 0!")
 			} else if nomor == 1 {
@@ -84,12 +85,13 @@ func main() {
 				stokCukup = true
 			}
 
+			// Percabangan Bersarang (NESTED-IF)
 			if !stokCukup {
 				fmt.Println("Error: Nomor salah, jumlah tidak valid, atau stok habis!")
 			} else {
 				var subtotal float64 = hargaPilih * float64(qty)
 				var diskon float64 = 0
-				if subtotal >= 100000 {
+				if subtotal >= 100000 { // IF-THEN di dalam ELSE
 					diskon = subtotal * 0.10
 				}
 				var pajak float64 = (subtotal - diskon) * PPN
@@ -104,7 +106,7 @@ func main() {
 				fmt.Print("Uang Tunai: Rp ")
 				fmt.Scan(&bayar)
 
-				if bayar < total {
+				if bayar < total { // IF-ELSE di dalam ELSE
 					fmt.Println("Error: Uang kurang! Transaksi dibatalkan.")
 				} else {
 					fmt.Printf("Kembalian: Rp %.0f\n", bayar-total)
@@ -119,8 +121,13 @@ func main() {
 			fmt.Printf("Total Omzet    : Rp %.0f\n", totalOmzet)
 
 		case 0:
-			fmt.Println("Selesai.")
-			berjalan = false
+			var konfirmasi byte // Tipe data char (byte)
+			fmt.Print("Yakin keluar? (y/n): ")
+			fmt.Scanf("\n%c", &konfirmasi)
+			if konfirmasi == 'y' || konfirmasi == 'Y' {
+				fmt.Println("Selesai.")
+				berjalan = false
+			}
 
 		default:
 			fmt.Println("Error: Pilihan tidak valid!")

@@ -10,10 +10,11 @@ kamus
     totalTransaksi, pilihan : integer
     berjalan : boolean
 
-    { Variabel bantu untuk case 2 dan case 3 }
+    { Variabel bantu untuk case 2, case 3, dan case 0 }
     nomor, tambah, qty : integer
     hargaPilih, subtotal, diskon, pajak, total, bayar : real
     stokCukup : boolean
+    konfirmasi : char
 
 algoritma
     { Inisialisasi data 3 barang awal }
@@ -33,7 +34,7 @@ algoritma
     totalTransaksi <- 0
     berjalan <- true
 
-    { Perulangan menu utama }
+    { Perulangan WHILE-DO (Menu Utama) }
     while berjalan == true do
         output("=== KASIR TOKO ===")
         output("1. Lihat Stok")
@@ -57,6 +58,7 @@ algoritma
                 output("Jumlah tambah stok: ")
                 input(tambah)
 
+                { Percabangan IF - ELSE IF - ELSE }
                 if tambah <= 0 then
                     output("Error: Jumlah harus lebih dari 0!")
                 else if nomor == 1 then
@@ -94,6 +96,7 @@ algoritma
                     stokCukup <- true
                 endif
 
+                { Percabangan Bersarang (NESTED-IF) }
                 if not stokCukup then
                     output("Error: Nomor salah, jumlah tidak valid, atau stok habis!")
                 else
@@ -128,8 +131,12 @@ algoritma
                 output("Total Omzet    : Rp ", totalOmzet)
 
             0:
-                output("Selesai.")
-                berjalan <- false
+                output("Yakin keluar? (y/n): ")
+                input(konfirmasi)
+                if konfirmasi == 'y' or konfirmasi == 'Y' then
+                    output("Selesai.")
+                    berjalan <- false
+                endif
 
             default:
                 output("Error: Pilihan tidak valid!")
