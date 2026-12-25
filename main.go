@@ -1,11 +1,5 @@
-/*
-Program Sistem Kasir & Stok Toko (Versi Final Sederhana)
-*/
-
 package main
-
 import "fmt"
-
 const PPN float64 = 0.11
 
 func main() {
@@ -121,7 +115,7 @@ func main() {
 			fmt.Printf("Total Omzet    : Rp %.0f\n", totalOmzet)
 
 		case 0:
-			var konfirmasi byte // Tipe data char (byte)
+			var konfirmasi byte 
 			fmt.Print("Yakin keluar? (y/n): ")
 			fmt.Scanf("\n%c", &konfirmasi)
 			if konfirmasi == 'y' || konfirmasi == 'Y' {

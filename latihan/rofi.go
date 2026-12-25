@@ -10,8 +10,9 @@ func main() {
 	var harga1, harga2, harga3 float64 = 68000, 34000, 17500
 	var stok1, stok2, stok3 int = 10, 3, 0
 
-	// var totalOmzet float64 = 0
-	// var totalTransaksi int = 0
+	var totalOmzet float64 = 0
+	var totalTransaksi int = 0
+	
 
 
 	var pilihan int
@@ -37,6 +38,7 @@ func main() {
 			case 2:
 				fmt.Print("Masukan nomor produk: ")
 				fmt.Scan(&pilihan)
+
 					if pilihan == 1 {
 						var tambahProduk int
 						fmt.Print("Masukan nomor produk: ")
@@ -52,11 +54,43 @@ func main() {
 						stok3 = stok3 + tambahProduk
 					} else {
 						fmt.Printf("barang tidak ditemukan")
-						
 					}
 
 			case 3:
-				fmt.Printf("\nini adalah Case 3")
+				var pilihan int
+				fmt.Scan(&pilihan)
+				
+				if pilihan == 1 {
+					var jumlahDibeli int
+					fmt.Print(nama1," : ", harga1," x " ) 
+					fmt.Scan(&jumlahDibeli)
+					
+						if stok1 >= jumlahDibeli {
+							totalTransaksi = harga1 * float64(jumlahDibeli)
+							fmt.Println("Total harga :", totalTransaksi) 
+							
+							var bayar float64
+							fmt.Print("Masukan Uang : ")
+							fmt.Scan(&bayar)
+	
+								if bayar >= totalTransaksi {
+										
+								} else {
+
+								}
+						
+						} else {
+							fmt.Println("Stok Habis!, sisa ",stok1) 
+						}
+
+				} else if pilihan == 2 {
+					fmt.Println("produk 2")
+				} else if pilihan == 3{
+					fmt.Println("produk 3")
+				} else {
+					fmt.Println("produk tidak ditemukan")
+				}
+
 			case 4:
 				fmt.Printf("\nini adalah Case 3")
 			case 0:
