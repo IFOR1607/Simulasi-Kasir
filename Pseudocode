@@ -10,7 +10,8 @@ kamus
     totalTransaksi, pilihan : integer
     berjalan : boolean
 
-    { Variabel bantu untuk case 2, case 3, dan case 0 }
+    { Variabel bantu untuk validasi input, case 2, case 3, dan case 0 }
+    sisa, sisaNomor, sisaTambah, sisaQty, sisaBayar, inputStr : string
     nomor, tambah, qty : integer
     hargaPilih, subtotal, diskon, pajak, total, bayar : real
     stokCukup : boolean
@@ -42,8 +43,14 @@ algoritma
         output("3. Transaksi Kasir")
         output("4. Laporan")
         output("0. Keluar")
+
+        pilihan <- -1
         output("Pilih (0-4): ")
         input(pilihan)
+        input(sisa) { Bersihkan sisa karakter di baris yang sama }
+        if input bukan angka (error) or sisa != "" then
+            pilihan <- -1
+        endif
 
         depend on (pilihan)
             1:
@@ -55,73 +62,110 @@ algoritma
             2:
                 output("Pilih nomor barang (1-3): ")
                 input(nomor)
-                output("Jumlah tambah stok: ")
-                input(tambah)
+                input(sisaNomor)
+                if input bukan angka (error) or sisaNomor != "" then
+                    nomor <- -1
+                endif
 
-                { Percabangan IF - ELSE IF - ELSE }
-                if tambah <= 0 then
-                    output("Error: Jumlah harus lebih dari 0!")
-                else if nomor == 1 then
-                    stok1 <- stok1 + tambah
-                    output("Stok ", nama1, " sekarang: ", stok1)
-                else if nomor == 2 then
-                    stok2 <- stok2 + tambah
-                    output("Stok ", nama2, " sekarang: ", stok2)
-                else if nomor == 3 then
-                    stok3 <- stok3 + tambah
-                    output("Stok ", nama3, " sekarang: ", stok3)
+                if nomor < 1 or nomor > 3 then
+                    output("Error: Nomor barang harus angka 1-3 (bukan huruf)!")
                 else
-                    output("Error: Nomor barang hanya 1-3!")
+                    output("Jumlah tambah stok: ")
+                    input(tambah)
+                    input(sisaTambah)
+                    if input bukan angka (error) or sisaTambah != "" then
+                        tambah <- 0
+                    endif
+
+                    if tambah <= 0 then
+                        output("Error: Jumlah harus angka lebih dari 0 (bukan huruf)!")
+                    else if nomor == 1 then
+                        stok1 <- stok1 + tambah
+                        output("Stok ", nama1, " sekarang: ", stok1)
+                    else if nomor == 2 then
+                        stok2 <- stok2 + tambah
+                        output("Stok ", nama2, " sekarang: ", stok2)
+                    else if nomor == 3 then
+                        stok3 <- stok3 + tambah
+                        output("Stok ", nama3, " sekarang: ", stok3)
+                    endif
                 endif
 
             3:
                 stokCukup <- false
                 output("Nomor barang dibeli (1-3): ")
                 input(nomor)
-                output("Jumlah beli: ")
-                input(qty)
-
-                { Cek nomor dan stok barang }
-                if nomor == 1 and qty > 0 and qty <= stok1 then
-                    stok1 <- stok1 - qty
-                    hargaPilih <- harga1
-                    stokCukup <- true
-                else if nomor == 2 and qty > 0 and qty <= stok2 then
-                    stok2 <- stok2 - qty
-                    hargaPilih <- harga2
-                    stokCukup <- true
-                else if nomor == 3 and qty > 0 and qty <= stok3 then
-                    stok3 <- stok3 - qty
-                    hargaPilih <- harga3
-                    stokCukup <- true
+                input(sisaNomor)
+                if input bukan angka (error) or sisaNomor != "" then
+                    nomor <- -1
                 endif
 
-                { Percabangan Bersarang (NESTED-IF) }
-                if not stokCukup then
-                    output("Error: Nomor salah, jumlah tidak valid, atau stok habis!")
+                if nomor < 1 or nomor > 3 then
+                    output("Error: Nomor barang harus angka 1-3 (bukan huruf)!")
                 else
-                    subtotal <- hargaPilih * qty
-                    diskon <- 0
-                    if subtotal >= 100000 then
-                        diskon <- subtotal * 0.10
+                    output("Jumlah beli: ")
+                    input(qty)
+                    input(sisaQty)
+                    if input bukan angka (error) or sisaQty != "" then
+                        qty <- 0
                     endif
-                    pajak <- (subtotal - diskon) * PPN
-                    total <- (subtotal - diskon) + pajak
 
-                    output("Subtotal : Rp ", subtotal)
-                    output("Diskon   : Rp ", diskon)
-                    output("PPN 11%  : Rp ", pajak)
-                    output("TOTAL    : Rp ", total)
-
-                    output("Uang Tunai: Rp ")
-                    input(bayar)
-
-                    if bayar < total then
-                        output("Error: Uang kurang! Transaksi dibatalkan.")
+                    if qty <= 0 then
+                        output("Error: Jumlah beli harus angka lebih dari 0 (bukan huruf)!")
                     else
-                        output("Kembalian: Rp ", bayar - total)
-                        totalOmzet <- totalOmzet + total
-                        totalTransaksi <- totalTransaksi + 1
+                        { 1. Cek stok saja dulu (jangan kurangi stok sebelum bayar berhasil) }
+                        if nomor == 1 and qty <= stok1 then
+                            hargaPilih <- harga1
+                            stokCukup <- true
+                        else if nomor == 2 and qty <= stok2 then
+                            hargaPilih <- harga2
+                            stokCukup <- true
+                        else if nomor == 3 and qty <= stok3 then
+                            hargaPilih <- harga3
+                            stokCukup <- true
+                        endif
+
+                        { Percabangan Bersarang (NESTED-IF) }
+                        if not stokCukup then
+                            output("Error: Stok barang tidak mencukupi atau habis!")
+                        else
+                            subtotal <- hargaPilih * qty
+                            diskon <- 0
+                            if subtotal >= 100000 then
+                                diskon <- subtotal * 0.10
+                            endif
+                            pajak <- (subtotal - diskon) * PPN
+                            total <- (subtotal - diskon) + pajak
+
+                            output("Subtotal : Rp ", subtotal)
+                            output("Diskon   : Rp ", diskon)
+                            output("PPN 11%  : Rp ", pajak)
+                            output("TOTAL    : Rp ", total)
+
+                            output("Uang Tunai: Rp ")
+                            input(bayar)
+                            input(sisaBayar)
+                            if input bukan angka (error) or sisaBayar != "" then
+                                bayar <- -1
+                            endif
+
+                            if bayar < total then
+                                output("Error: Uang kurang atau bukan angka valid! Transaksi dibatalkan.")
+                            else
+                                { 2. Pembayaran sukses -> baru kurangi stok di sini }
+                                if nomor == 1 then
+                                    stok1 <- stok1 - qty
+                                else if nomor == 2 then
+                                    stok2 <- stok2 - qty
+                                else if nomor == 3 then
+                                    stok3 <- stok3 - qty
+                                endif
+
+                                output("Kembalian: Rp ", bayar - total)
+                                totalOmzet <- totalOmzet + total
+                                totalTransaksi <- totalTransaksi + 1
+                            endif
+                        endif
                     endif
                 endif
 
@@ -132,10 +176,21 @@ algoritma
 
             0:
                 output("Yakin keluar? (y/n): ")
-                input(konfirmasi)
+                input(inputStr)
+
+                if panjang(inputStr) == 1 then
+                    konfirmasi <- inputStr[0]
+                else
+                    konfirmasi <- 'x'
+                endif
+
                 if konfirmasi == 'y' or konfirmasi == 'Y' then
                     output("Selesai.")
                     berjalan <- false
+                else if konfirmasi == 'n' or konfirmasi == 'N' then
+                    output("Batal keluar. Kembali ke menu utama.")
+                else
+                    output("Error: Input tidak valid! Masukkan hanya 'y' atau 'n'.")
                 endif
 
             default:
