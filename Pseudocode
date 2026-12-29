@@ -35,7 +35,7 @@ algoritma
     totalTransaksi <- 0
     berjalan <- true
 
-    { Perulangan WHILE-DO (Menu Utama) }
+    { Perulangan WHILE-DO (Menu Utamaa) }
     while berjalan == true do
         output("=== KASIR TOKO ===")
         output("1. Lihat Stok")
